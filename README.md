@@ -1,6 +1,9 @@
 # TTF
 TTF's Krillion: a trivia game where the most obscure answer scores the most.
 
+## Dev notes
+Single branch. Directly commit to main. No simultaneous work.
+
 ## Change the questions
 Edit [questions.txt](questions.txt); the format is explained at the top of the file.
 Once pushed to `main`, Render redeploys with the new questions. If the file has a mistake, the
