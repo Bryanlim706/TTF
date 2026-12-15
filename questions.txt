@@ -1,0 +1,37 @@
+# QUESTIONS AND ANSWERS - edit this file to change the game.
+#
+# Start each question with "Q:", then list answers after the tier they score.
+#   - Separate answers with commas.
+#   - Join other accepted spellings/names with "=" (the first one is shown).
+#   - Leave out any tier you don't need. A tier can be used on several lines.
+#   - Lines starting with # are ignored.
+#
+# Tiers:  One in a Krillion 100 | Deep Cut 85 | Rare 60
+#         Schooler 30 | Too Clever 15 | Plankton 10
+# Anything not listed scores 0.
+#
+# The questions below are SAMPLES. Replace them with your own.
+
+Q: Name a planet or dwarf planet in our solar system
+One in a Krillion: Makemake
+Deep Cut: Haumea, Eris
+Rare: Ceres
+Schooler: Uranus, Neptune, Mercury
+Too Clever: Pluto
+Plankton: Earth, Mars, Venus, Jupiter, Saturn
+
+Q: Name a chess piece or a suit in a standard deck of cards
+One in a Krillion: Rook = Castle
+Deep Cut: Bishop
+Rare: Clubs
+Schooler: Knight = Horse, Diamonds
+Too Clever: Pawn
+Plankton: King, Queen, Hearts, Spades
+
+Q: Name a country in Southeast Asia
+One in a Krillion: Timor-Leste = East Timor
+Deep Cut: Brunei = Brunei Darussalam
+Rare: Laos = Lao PDR
+Schooler: Cambodia, Myanmar = Burma
+Too Clever: Philippines
+Plankton: Singapore, Malaysia, Thailand, Indonesia, Vietnam = Viet Nam
