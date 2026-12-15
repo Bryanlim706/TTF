@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions · TTF's Krillion</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #10242e; --soft: #526873; --line: #cbd8de; --sea: #075d7e; --bg: #f1f6f8; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  #layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100dvh; }
+  nav { background: #fff; border-right: 1px solid var(--line); padding: 20px 16px; }
+  h1 { font-size: 1.15rem; margin: 0 0 16px; }
+  button, textarea { font: inherit; }
+  button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+  button:hover { border-color: var(--sea); }
+  button:disabled { opacity: .55; cursor: default; }
+  button.main { background: var(--sea); border-color: var(--sea); color: #fff; font-weight: 600; }
+  button.delete { color: #a3202f; margin-left: auto; }
+  :focus-visible { outline: 3px solid #35a3cb; outline-offset: 1px; }
+  #list { list-style: none; padding: 0; margin: 16px 0 0; }
+  #list button { width: 100%; text-align: left; border-color: transparent; padding: 10px 12px; overflow-wrap: anywhere; }
+  #list button:hover { background: var(--bg); }
+  #list button[aria-current=true] { background: #dceef5; }
+  small, .hint { color: var(--soft); }
+  #list small { display: block; }
+  form { padding: 28px 32px; max-width: 1000px; }
+  label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+  label span { font-weight: 400; color: var(--soft); }
+  textarea { display: block; width: 100%; border: 1px solid #9fb3bd; border-radius: 8px; padding: 10px 12px; background: #fff; color: inherit; resize: vertical; }
+  .hint { margin: 20px 0; max-width: 70ch; }
+  code { background: #dfe9ee; border-radius: 4px; padding: 1px 5px; }
+  #tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 16px 0; margin-top: 12px; background: var(--bg); }
+  #status.error { color: #a3202f; font-weight: 600; }
+  @media (max-width: 760px) {
+    #layout { grid-template-columns: minmax(0, 1fr); align-content: start; }
+    nav { border-right: 0; border-bottom: 1px solid var(--line); }
+    #list { max-height: 220px; overflow: auto; }
+    form { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+<div id="layout">
+  <nav aria-label="Questions">
+    <h1>Krillion questions</h1>
+    <button id="new" type="button">New question</button>
+    <ul id="list"></ul>
+  </nav>
+  <form id="form">
+    <label for="prompt">Question</label>
+    <textarea id="prompt" rows="2" maxlength="300" placeholder="Name a country in Southeast Asia"></textarea>
+    <p class="hint">Put each answer on its own line, under the tier it should score. To accept other names for the same answer, join them with an equals sign: <code>Timor-Leste = East Timor</code>. Anything you don't list scores 0.</p>
+    <div id="tiers"></div>
+    <div class="bar">
+      <button class="main" id="save">Save question</button>
+      <span id="status" role="status"></span>
+      <button type="button" class="delete" id="delete">Delete question</button>
+    </div>
+  </form>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let tiers = [], questions = [], current = null, dirty = false;
+
+function status(text, error = false) {
+  $('status').textContent = text;
+  $('status').className = error ? 'error' : '';
+}
+
+async function api(method, path = '', body) {
+  let res;
+  try {
+    res = await fetch('/api/admin/questions' + path, {
+      method,
+      headers: body && { 'Content-Type': 'application/json' },
+      body: body && JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Couldn't reach the server. Your text is still here; try again.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Server error (${res.status}).`);
+  return data;
+}
+
+const lines = (tier) => $('tier-' + tier.id).value.split('\n').filter((line) => line.trim());
+
+function count(tier) {
+  const n = lines(tier).length;
+  $('count-' + tier.id).textContent = `${tier.points} points · ${n} answer${n === 1 ? '' : 's'}`;
+}
+
+function renderList() {
+  $('list').replaceChildren(...questions.map((q) => {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    const info = document.createElement('small');
+    button.type = 'button';
+    button.setAttribute('aria-current', q.id === current);
+    info.textContent = `${q.answers.length} answer${q.answers.length === 1 ? '' : 's'}`;
+    button.append(q.prompt, info);
+    button.onclick = () => q.id !== current && leave() && open(q);
+    li.append(button);
+    return li;
+  }));
+}
+
+const leave = () => !dirty || confirm('Discard your unsaved changes?');
+
+function open(question) {
+  current = question?.id ?? null;
+  $('prompt').value = question?.prompt ?? '';
+  for (const tier of tiers) {
+    $('tier-' + tier.id).value = (question?.answers ?? [])
+      .filter((a) => a.tier === tier.id).map((a) => a.names.join(' = ')).join('\n');
+    count(tier);
+  }
+  $('delete').hidden = !current;
+  dirty = false;
+  status('');
+  renderList();
+}
+
+function busy(on) {
+  for (const el of document.querySelectorAll('button, textarea')) el.disabled = on;
+}
+
+$('form').oninput = () => { dirty = true; status('Unsaved changes'); tiers.forEach(count); };
+$('new').onclick = () => { if (leave()) { open(null); $('prompt').focus(); } };
+
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const body = {
+    prompt: $('prompt').value,
+    answers: tiers.flatMap((tier) => lines(tier).map((line) => ({ tier: tier.id, names: line.split('=') }))),
+  };
+  busy(true);
+  status('Saving…');
+  try {
+    const saved = current ? await api('PUT', '/' + current, body) : await api('POST', '', body);
+    const at = questions.findIndex((q) => q.id === saved.id);
+    if (at < 0) questions.push(saved); else questions[at] = saved;
+    open(saved);
+    status('Saved');
+  } catch (error) {
+    status(error.message, true);
+  }
+  busy(false);
+};
+
+$('delete').onclick = async () => {
+  if (!confirm('Delete this question and its answers? This cannot be undone.')) return;
+  busy(true);
+  try {
+    await api('DELETE', '/' + current);
+    questions = questions.filter((q) => q.id !== current);
+    open(null);
+    status('Deleted');
+  } catch (error) {
+    status(error.message, true);
+  }
+  busy(false);
+};
+
+addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+(async () => {
+  busy(true);
+  status('Loading…');
+  try {
+    ({ tiers, questions } = await api('GET'));
+    $('tiers').replaceChildren(...tiers.map((tier) => {
+      const box = document.createElement('div');
+      const label = document.createElement('label');
+      const info = document.createElement('span');
+      const area = document.createElement('textarea');
+      label.htmlFor = area.id = 'tier-' + tier.id;
+      info.id = 'count-' + tier.id;
+      label.append(tier.name, info);
+      area.rows = 6;
+      area.spellcheck = false;
+      box.append(label, area);
+      return box;
+    }));
+    open(questions[0]);
+    busy(false);
+  } catch (error) {
+    status(error.message + ' Reload to try again.', true);
+  }
+})();
+</script>
+</body>
+</html>
