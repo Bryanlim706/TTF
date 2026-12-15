@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ttf-krillion
+    runtime: node
+    plan: free
+    branch: main
+    # The tests also check questions.txt, so a mistake there fails the build
+    # and the previous version stays live.
+    buildCommand: npm test
+    startCommand: npm start
+    healthCheckPath: /api/health

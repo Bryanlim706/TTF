@@ -1,0 +1,65 @@
+# QUESTIONS AND ANSWERS - edit this file to change the game.
+#
+# Start each question with "Q:", then list its answers after the tier they score.
+#   - Separate answers with commas.
+#   - Join other accepted names for the same answer with "=" (the first is shown).
+#   - A tier can be left out, or used on several lines.
+#   - Lines starting with # are ignored.
+#
+# Tiers:  One in a Krillion 100 | Deep Cut 85 | Rare 60
+#         Schooler 30 | Too Clever 15 | Plankton 10
+# Anything not listed scores 0.
+#
+# A dive is 7 questions. Add 14, 21, ... questions to get a different dive each
+# day; the dives are played in order and then repeat.
+#
+# These are OpenKrillion's SAMPLE questions. Replace them with your own.
+
+Q: Name a way to prepare potatoes
+One in a Krillion: Pommes soufflées = pommes souffle
+Deep Cut: Aligot
+Rare: Gnocchi
+Schooler: Baked potato = baked = jacket potato
+Plankton: Mashed potatoes = mashed = mash, French fries = fries = chips
+
+Q: Name an animal whose name is exactly four letters long
+One in a Krillion: Mara
+Deep Cut: Tahr
+Rare: Ibex
+Schooler: Wolf
+Plankton: Lion, Bear
+
+Q: Name someone who has won an NBA Most Valuable Player award
+One in a Krillion: Bob Pettit
+Deep Cut: Dave Cowens
+Rare: Dirk Nowitzki
+Schooler: Stephen Curry = Steph Curry
+Plankton: Michael Jordan = Jordan, LeBron James = LeBron
+
+Q: Name a chemical element whose symbol is one letter
+One in a Krillion: Yttrium = Y
+Deep Cut: Tungsten = W
+Rare: Boron = B
+Schooler: Sulfur = Sulphur = S
+Plankton: Hydrogen = H, Carbon = C, Oxygen = O
+
+Q: Name a type of station
+One in a Krillion: Ghost station
+Deep Cut: Tracking station
+Rare: Weather station
+Schooler: Police station
+Plankton: Train station = railway station
+
+Q: Name a country whose English name ends in the letter E
+One in a Krillion: São Tomé and Príncipe
+Deep Cut: Belize
+Rare: Singapore
+Schooler: Chile
+Plankton: France, Greece
+
+Q: Name a superhero team
+One in a Krillion: Great Lakes Avengers
+Deep Cut: Alpha Flight
+Rare: Teen Titans
+Schooler: Justice League
+Plankton: Avengers = The Avengers
