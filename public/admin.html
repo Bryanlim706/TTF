@@ -27,12 +27,12 @@
   small, .hint { color: var(--soft); }
   #list small { display: block; }
   form { padding: 28px 32px; max-width: 1000px; }
-  label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+  label { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 10px; font-weight: 600; margin-bottom: 6px; }
   label span { font-weight: 400; color: var(--soft); }
   textarea { display: block; width: 100%; border: 1px solid #9fb3bd; border-radius: 8px; padding: 10px 12px; background: #fff; color: inherit; resize: vertical; }
   .hint { margin: 20px 0; max-width: 70ch; }
   code { background: #dfe9ee; border-radius: 4px; padding: 1px 5px; }
-  #tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  #tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
   .bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 16px 0; margin-top: 12px; background: var(--bg); }
   #status.error { color: #a3202f; font-weight: 600; }
   @media (max-width: 760px) {
