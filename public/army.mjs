@@ -93,6 +93,13 @@ export const BURIED = BANDS.flatMap(([from, to, kinds, count], b) => Array.from(
     x: side ? .7 + rand(k + 7) * .24 : .03 + rand(k + 7) * .24, tilt: (rand(k + 3) - .5) * .9 };
 }));
 
+// Nicholas's face turns up all the way down, between the kit.
+export const FACES = ['outfield', 'night', 'profile', 'grin', 'smirk', 'closeup', 'snooze', 'facepalm', 'dozy', 'stare'];
+export const BURIED_FACES = Array.from({ length: 16 }, (_, i) => ({
+  depth: 90 + i * 430 + rand(i + 500) * 200, face: FACES[i % FACES.length],
+  x: i % 2 ? .66 + rand(i + 510) * .26 : .04 + rand(i + 510) * .26, tilt: (rand(i + 520) - .5) * .5,
+}));
+
 // The Hunter AFV, drawn with its tracks resting on y. One unit is s screen pixels. Faces right.
 export function hunter(c, x, y, s, tilt = 0, glow = false) {
   c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(tilt); c.scale(s, s);

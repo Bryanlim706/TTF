@@ -15,9 +15,9 @@ export const BANDS = [
 ];
 export const ROUND_MS = 25000;
 export const PREVIEW_MS = 3000;
-// A dive has up to 7 prompts. Shorter dives are scaled so a perfect dive still reaches the trench floor.
+// A dive has up to 7 prompts. Every point sinks you 10 metres.
 export const ROUNDS = 7;
-export const metresPerPoint = (rounds = ROUNDS) => 70 / rounds;
+export const metresPerPoint = () => 10;
 // A full dive is rated by total score. A shorter dive is rated by its average answer's tier.
 export const bandMin = (band, rounds = ROUNDS) => rounds >= ROUNDS ? band.min : band.min && TIERS[band.tier].score * rounds;
 export const bandFor = (score, rounds = ROUNDS) => [...BANDS].reverse().find(b => score >= bandMin(b, rounds)) || BANDS[0];
@@ -83,15 +83,20 @@ export function matchAnswer(input, answers) {
   })).filter(Boolean);
   const typo = best(typos);
   if (typo) return { ...typo, correction: true };
-  // 3. Two or more words that all belong to one answer, e.g. "section commander". Also a correction.
-  if (typed.core.length < 2) return null;
+  // 3. Words that all belong to one answer, e.g. "section commander". Also a correction.
+  if (!typed.core.length) return null;
   const close = (x, y) => x === y || (Math.min(x.length, y.length) >= 5 && distance(x, y, 1) <= 1);
   const partial = entries.map(e => {
     if (!typed.core.every(t => e.core.some(w => close(t, w)))) return null;
     const share = e.core.filter(w => typed.core.some(t => close(t, w))).length / e.core.length;
-    return share >= 0.5 ? { a: e.a, rank: 1 - share } : null;
+    return { a: e.a, share, rank: 1 - share };
   }).filter(Boolean);
-  const part = best(partial);
+  // A single word ("dumbbell") counts only if it is at least 3 letters and belongs to just one answer.
+  if (typed.core.length === 1) {
+    const owners = new Set(partial.map(p => p.a));
+    return typed.core[0].length >= 3 && owners.size === 1 ? { ...partial[0].a, correction: true } : null;
+  }
+  const part = best(partial.filter(p => p.share >= 0.5));
   return part ? { ...part, correction: true } : null;
 }
 export function shareText(day, results, { practice = false, link = '', rounds = ROUNDS } = {}) {

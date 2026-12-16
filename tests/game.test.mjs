@@ -73,6 +73,9 @@ test('answer matching forgives shorthand, word order, plurals and partial names'
   assert.deepEqual([got('gaurd duty tracking').answer, got('gaurd duty tracking').correction], ['Guard Duty Tracking OIC', true]);
   assert.equal(got('guard'), null, 'one word shared by two answers matches neither');
   assert.equal(got('stand in'), null);
+  assert.deepEqual([got('clerk').answer, got('clerk').correction], ['Stand-in Clerk', true], 'one word that belongs to one answer');
+  assert.equal(got('commander'), null, 'one word shared by two answers matches neither');
+  assert.equal(got('in'), null);
 });
 test('share text includes the link only when wanted', () => {
   assert.match(shareText(3, [{ tier: 'rare', score: 60 }], { link: 'https://x.test' }), /^Nichollion #3 .*\n60\/700 · 600m\n.*\nhttps:\/\/x\.test$/u);
@@ -124,7 +127,7 @@ test('dives rotate daily and a started day keeps its questions', async () => {
   assert.equal(g.prompts[0].text, `Dive ${(((day - 1) % 2) + 2) % 2 + 1} question 0`);
 });
 
-test('a one-question dive ends after one answer and is scaled to the trench', async () => {
+test('a one-question dive ends after one answer, 10 metres a point', async () => {
   const s = service(prompt(0));
   const { body: game } = await s.call('/api/start', {});
   assert.equal(game.prompts.length, 1);
@@ -134,5 +137,5 @@ test('a one-question dive ends after one answer and is scaled to the trench', as
   assert.equal(bandFor(60, 1).tier, 'rare');
   assert.equal(bandFor(0, 1).tier, 'plankton');
   assert.equal(bandFor(420, 7).tier, 'deepcut');
-  assert.match(shareText(1, [{ tier: 'krillion', score: 100 }], { rounds: 1 }), /100\/100 · 7000m/);
+  assert.match(shareText(1, [{ tier: 'krillion', score: 100 }], { rounds: 1 }), /100\/100 · 1000m/);
 });

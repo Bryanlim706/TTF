@@ -217,7 +217,7 @@ img[src*="/assets/nic-"]{image-rendering:pixelated}
 body:not([data-phase="intro"]) .nic-floats{opacity:0}
 .nic-floats img{position:absolute;width:var(--size);height:var(--size);filter:drop-shadow(0 0 10px #4de3ff44);animation:nic-bob 3.4s ease-in-out var(--delay) infinite}
 @keyframes nic-bob{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -10px;rotate:4deg}}
-@media(max-width:699px){.nic-floats img{width:calc(var(--size)*.7);height:calc(var(--size)*.7);opacity:.85}.nic-floats img:nth-child(2),.nic-floats img:nth-child(6){display:none}}
+@media(max-width:699px){.nic-floats img{width:calc(var(--size)*.7);height:calc(var(--size)*.7);opacity:.85}.nic-floats img:nth-child(2),.nic-floats img:nth-child(n+6){display:none}}
 .low-power .nic-floats img{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.nic-floats img{animation:none}}
 .result-footer .replay,.actions .replay{color:var(--cyan);border-color:var(--cyan)}
