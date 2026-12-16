@@ -210,3 +210,15 @@ body[data-phase="done"] .mascot{z-index:15}
 
 /* TTF: make the name above the title readable */
 .hero .open-label{font-size:clamp(26px,5vw,40px);line-height:1;color:#1d5580;letter-spacing:.2em;opacity:1;text-shadow:none}
+
+/* Nicholas pixel art */
+img[src*="/assets/nic-"]{image-rendering:pixelated}
+.nic-floats{position:absolute;inset:0;z-index:2;pointer-events:none;transition:opacity .6s}
+body:not([data-phase="intro"]) .nic-floats{opacity:0}
+.nic-floats img{position:absolute;width:var(--size);height:var(--size);filter:drop-shadow(0 0 10px #4de3ff44);animation:nic-bob 3.4s ease-in-out var(--delay) infinite}
+@keyframes nic-bob{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -10px;rotate:4deg}}
+@media(max-width:699px){.nic-floats img{width:calc(var(--size)*.7);height:calc(var(--size)*.7);opacity:.85}.nic-floats img:nth-child(2),.nic-floats img:nth-child(6){display:none}}
+.low-power .nic-floats img{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.nic-floats img{animation:none}}
+.result-footer .replay,.actions .replay{color:var(--cyan);border-color:var(--cyan)}
+body[data-phase="done"] .hero{visibility:hidden}

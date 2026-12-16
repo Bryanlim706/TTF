@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import app from '../src/app.mjs';
 import { openDatabase } from '../src/db.mjs';
 import { parseDives } from '../src/questions.mjs';
-import { gameDate, resetAt, normalize, matchAnswer, shareText } from '../public/rules.mjs';
+import { gameDate, resetAt, normalize, matchAnswer, shareText, bandFor } from '../public/rules.mjs';
 
 const prompt = (i, dive = 1) => `Q: Dive ${dive} question ${i}\nOne in a Krillion: Gem ${'abcdefg'[i]} = Alias ${'abcdefg'[i]}\nPlankton: Common thing\n`;
 const dive = n => Array.from({ length: 7 }, (_, i) => prompt(i, n)).join('');
@@ -32,7 +32,8 @@ test('question mistakes are reported with the line number', () => {
   assert.throws(() => parseDives('Q: x\nRare: y = '), /line 2: .*blank name/);
   assert.throws(() => parseDives('Rare: y'), /before the first/);
   assert.throws(() => parseDives('Q: x'), /no answers/);
-  assert.throws(() => parseDives(prompt(1) + prompt(2)), /has 2 questions/);
+  assert.throws(() => parseDives(dive(1) + prompt(2) + prompt(3)), /has 9 questions/);
+  assert.deepEqual(parseDives(prompt(1) + prompt(2)).map(d => d.length), [2], 'up to seven questions make one dive');
   assert.equal(parseDives(dive(1) + dive(2)).length, 2);
 });
 test('the day changes at midnight in Singapore', () => {
@@ -44,13 +45,37 @@ test('answer matching handles accents, aliases, other scripts and typos', () => 
   const answers = [{ answer: 'São Tomé & Príncipe', tier: 'rare', aliases: ['STP'] }, { answer: '新加坡', tier: 'rare' }];
   assert.equal(normalize('São Tomé & Príncipe'), 'saotomeandprincipe');
   assert.equal(matchAnswer('sao tome and principe', answers).correction, false);
-  assert.equal(matchAnswer('stp', answers).correction, true);
+  assert.equal(matchAnswer('stp', answers).correction, false);
   assert.equal(matchAnswer('sao tome and princpe', answers).correction, true);
   assert.equal(matchAnswer('新加坡', answers).answer, '新加坡');
   assert.equal(matchAnswer('xyz', answers), null);
 });
+test('comments, " / " names and short tier names are read from questions.txt', () => {
+  const [answers] = parseDives(`Q: x\nDeepcut: M203 / GL / Grenade Launcher "Demoted, sadly", Store IC\nKrillion: T2IC\n`.repeat(7))[0].map(p => p.answers);
+  assert.deepEqual(answers[0], { answer: 'M203', tier: 'deepcut', aliases: ['GL', 'Grenade Launcher'], quip: 'Demoted, sadly' });
+  assert.deepEqual(answers[1], { answer: 'Store IC', tier: 'deepcut', aliases: [] });
+  assert.equal(answers[2].tier, 'krillion');
+  assert.throws(() => parseDives('Q: x\nRare: "lonely comment"'), /line 2: .*no answer before it/);
+});
+test('answer matching forgives shorthand, word order, plurals and partial names', () => {
+  const answers = [
+    { answer: 'Platoon 2 Section Commander', tier: 'plankton' }, { answer: 'Signal IC', tier: 'plankton' },
+    { answer: 'Guard 2IC', tier: 'rare' }, { answer: 'Guard Duty Tracking OIC', tier: 'deepcut' },
+    { answer: 'Gamemaster IC', tier: 'krillion', aliases: ['Referee'] }, { answer: 'Stand-in Clerk', tier: 'deepcut' },
+    { answer: 'Stand-in Commander', tier: 'deepcut' },
+  ];
+  const got = typed => matchAnswer(typed, answers);
+  assert.equal(got('plt 2 sect comd').answer, 'Platoon 2 Section Commander');
+  for (const typed of ['signal i/c', 'signals in charge', 'signal oic', 'Signal']) assert.deepEqual([got(typed).answer, got(typed).correction], ['Signal IC', false]);
+  assert.equal(got('guard second in command').answer, 'Guard 2IC');
+  assert.equal(got('game master').answer, 'Gamemaster IC');
+  assert.deepEqual([got('section commander').answer, got('section commander').correction], ['Platoon 2 Section Commander', true]);
+  assert.deepEqual([got('gaurd duty tracking').answer, got('gaurd duty tracking').correction], ['Guard Duty Tracking OIC', true]);
+  assert.equal(got('guard'), null, 'one word shared by two answers matches neither');
+  assert.equal(got('stand in'), null);
+});
 test('share text includes the link only when wanted', () => {
-  assert.match(shareText(3, [{ tier: 'rare', score: 60 }], { link: 'https://x.test' }), /^TTF's Krillion #3 .*\n60\/700 · 600m\n.*\nhttps:\/\/x\.test$/u);
+  assert.match(shareText(3, [{ tier: 'rare', score: 60 }], { link: 'https://x.test' }), /^Nichollion #3 .*\n60\/700 · 600m\n.*\nhttps:\/\/x\.test$/u);
   assert.ok(!shareText(3, []).includes('http'));
 });
 test('seven rounds are scored on the server, once each, and only for their owner', async () => {
@@ -58,7 +83,7 @@ test('seven rounds are scored on the server, once each, and only for their owner
   let { body: game } = await s.call('/api/start', {});
   const id = game.runId;
   assert.ok(!JSON.stringify(game).includes('Gem'));
-  assert.equal((await s.call('/api/answer', { runId: id, round: 0, answer: 'alias a' })).body.correction, 'Gem a');
+  assert.equal((await s.call('/api/answer', { runId: id, round: 0, answer: 'gemm a' })).body.correction, 'Gem a');
   assert.equal((await s.call('/api/answer', { runId: id, round: 0, answer: 'zzzzzzzzzz' })).body.rejected, true);
   for (let i = 0; i < 7; i++) {
     const answer = `Gem ${'abcdefg'[i]}`;
@@ -97,4 +122,17 @@ test('dives rotate daily and a started day keeps its questions', async () => {
   assert.equal((await s.call('/api/state?run=' + g.runId)).body.prompts[0].text, g.prompts[0].text);
   const day = g.dayNumber;
   assert.equal(g.prompts[0].text, `Dive ${(((day - 1) % 2) + 2) % 2 + 1} question 0`);
+});
+
+test('a one-question dive ends after one answer and is scaled to the trench', async () => {
+  const s = service(prompt(0));
+  const { body: game } = await s.call('/api/start', {});
+  assert.equal(game.prompts.length, 1);
+  const { body } = await s.call('/api/answer', { runId: game.runId, round: 0, answer: 'Gem a' });
+  assert.equal(body.state.completed, true);
+  assert.equal(body.state.score, 100);
+  assert.equal(bandFor(60, 1).tier, 'rare');
+  assert.equal(bandFor(0, 1).tier, 'plankton');
+  assert.equal(bandFor(420, 7).tier, 'deepcut');
+  assert.match(shareText(1, [{ tier: 'krillion', score: 100 }], { rounds: 1 }), /100\/100 · 7000m/);
 });

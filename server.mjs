@@ -59,4 +59,4 @@ const server = createServer(async (req, res) => {
   }
 });
 const port = process.env.PORT || 3000;
-server.listen(port, '0.0.0.0', () => console.log(`${env.DIVES.length * 7} questions loaded. Play at http://localhost:${port}`));
+server.listen(port, '0.0.0.0', () => console.log(`${env.DIVES.flat().length} questions loaded. Play at http://localhost:${port}`));

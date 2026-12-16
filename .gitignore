@@ -1,3 +1,7 @@
 node_modules/
 data/
 .env
+
+# Reference photos stay local (large, personal)
+art-references/*
+!art-references/README.md

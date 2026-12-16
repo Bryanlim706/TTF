@@ -1,65 +1,32 @@
 # QUESTIONS AND ANSWERS - edit this file to change the game.
 #
 # Start each question with "Q:", then list its answers after the tier they score.
-#   - Separate answers with commas.
-#   - Join other accepted names for the same answer with "=" (the first is shown).
+#   - Separate different answers with commas.
+#   - Other names for the SAME answer go between " / " (or "="). The first name is the one shown.
+#   - A "comment in quotes" after an answer is shown once someone gets it.
 #   - A tier can be left out, or used on several lines.
 #   - Lines starting with # are ignored.
 #
-# Tiers:  One in a Krillion 100 | Deep Cut 85 | Rare 60
+# Tiers:  One in a Nichollion (or Nichollion, or Krillion) 100 | Deep Cut (or Deepcut) 85 | Rare 60
 #         Schooler 30 | Too Clever 15 | Plankton 10
 # Anything not listed scores 0.
 #
-# A dive is 7 questions. Add 14, 21, ... questions to get a different dive each
-# day; the dives are played in order and then repeat.
+# Typing is forgiving: case, spacing, word order, plurals, small typos and shorthand
+# (IC / OIC / I/C / in charge, comd = commander, sect = section, plt = platoon) all count.
 #
-# These are OpenKrillion's SAMPLE questions. Replace them with your own.
+# A dive is every question in this file, up to 7. With 14, 21, ... questions a
+# different set of 7 is played each day, in order, and then they repeat.
 
-Q: Name a way to prepare potatoes
-One in a Krillion: Pommes soufflées = pommes souffle
-Deep Cut: Aligot
-Rare: Gnocchi
-Schooler: Baked potato = baked = jacket potato
-Plankton: Mashed potatoes = mashed = mash, French fries = fries = chips
-
-Q: Name an animal whose name is exactly four letters long
-One in a Krillion: Mara
-Deep Cut: Tahr
-Rare: Ibex
-Schooler: Wolf
-Plankton: Lion, Bear
-
-Q: Name someone who has won an NBA Most Valuable Player award
-One in a Krillion: Bob Pettit
-Deep Cut: Dave Cowens
-Rare: Dirk Nowitzki
-Schooler: Stephen Curry = Steph Curry
-Plankton: Michael Jordan = Jordan, LeBron James = LeBron
-
-Q: Name a chemical element whose symbol is one letter
-One in a Krillion: Yttrium = Y
-Deep Cut: Tungsten = W
-Rare: Boron = B
-Schooler: Sulfur = Sulphur = S
-Plankton: Hydrogen = H, Carbon = C, Oxygen = O
-
-Q: Name a type of station
-One in a Krillion: Ghost station
-Deep Cut: Tracking station
-Rare: Weather station
-Schooler: Police station
-Plankton: Train station = railway station
-
-Q: Name a country whose English name ends in the letter E
-One in a Krillion: São Tomé and Príncipe
-Deep Cut: Belize
-Rare: Singapore
-Schooler: Chile
-Plankton: France, Greece
-
-Q: Name a superhero team
-One in a Krillion: Great Lakes Avengers
-Deep Cut: Alpha Flight
-Rare: Teen Titans
-Schooler: Justice League
-Plankton: Avengers = The Avengers
+Q: Name roles of TTF (can be temporary roles like PDS)
+Plankton: COS, Platoon 2 Section Commander, Signal IC, PDS
+Schooler: CDOS, TES IC, Armskote IC, Safety IC / Platoon Safety / Chief Safety, Marshalling IC / Marshallers / Marashallers
+Rare: Guard 2IC, ADF Operator, Warm-up IC, Bus OIC "He gave stallion the bus"
+Deep Cut: T2IC / T2IC for Vehicle 12A / Team 2IC / 2IC
+Deep Cut: Store IC / Storemmando "OOC from ADF, and became a storemmando"
+Deep Cut: Guard Duty Tracking OIC / Guard Duty Points Tracking OIC
+Deep Cut: M203 / GL / Grenade Launcher "Demoted by Bryan"
+Deep Cut: Staircase IC / Staircase Area Cleaning IC
+Deep Cut: Acting CO "During SAF Day, he took the role of acting as the CO"
+Deep Cut: MSP Commander / Stand-in Commander / Padankehadapn Guy / Padang Kehadapan Guy "Standing on the chair aura farming"
+Deep Cut: Stand-in Clerk
+Krillion: Gamemaster IC / TES Game IC / Game IC / Referee "He shouted platoon 1 section 1 and platoon 2 section 2"

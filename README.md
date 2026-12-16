@@ -1,6 +1,10 @@
-# TTF
-TTF's Krillion: a daily rare-answer trivia game, based on
+# Nichollion
+Nichollion: a daily rare-answer trivia game made for TTF, based on
 [OpenKrillion](https://github.com/VulcanEon/openkrillion.com-service) and set up to run on Render.
+
+## Art
+The pixel portraits of Nicholas are `public/assets/nic-*.png`. The photos they were made from stay
+local in `art-references/` and are not committed.
 
 ## Dev notes
 Single branch. Directly commit to main. No simultaneous work.
@@ -10,7 +14,7 @@ Edit [questions.txt](questions.txt); the format is explained at the top of the f
 `main`, Render redeploys. If the file has a mistake, the build fails with the line number and the
 previous version stays live.
 
-A dive is 7 questions. With 14, 21, ... questions, a different dive is played each day. The day
+A dive is every question in the file, up to 7. With 14, 21, ... questions, a different dive of 7 is played each day. The day
 changes at midnight Singapore time, set by `ZONE` in `public/rules.mjs`. Dive #1 is set in
 `src/config.mjs`.
 
